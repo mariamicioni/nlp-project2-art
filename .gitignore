@@ -1,0 +1,16 @@
+# local Python environment
+.venv/
+
+# local copy of the dataset (not needed: the notebooks load it from Hugging Face)
+data/
+
+# Python / Jupyter / W&B temporary files
+__pycache__/
+.ipynb_checkpoints/
+wandb/
+
+# saved model weights (too large, reproducible by training)
+checkpoints/
+
+# personal VS Code settings
+.vscode/
