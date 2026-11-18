@@ -1,0 +1,17 @@
+# Versions are pinned after the first GPUHub session, with the versions that ran there.
+torch
+transformers
+datasets
+wandb
+# model 3: loading the LLM in 8-bit or 4-bit
+accelerate
+bitsandbytes
+# evaluation (McNemar test) and tables/plots
+scipy
+numpy
+pandas
+matplotlib
+# notebooks
+ipykernel
+scikit-learn
+statsmodels
