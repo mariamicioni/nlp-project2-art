@@ -6,13 +6,9 @@ DATASET = "amarfurt/art-nlp-hs26"  # course version of ART on the Hugging Face H
 CHECKPOINT = "google-bert/bert-base-uncased"  # model 2; model 1 uses its config with random weights
 CHOICES = 2  # two hypotheses per example
 
-def load_splits():
-    # the three course splits, as on slide 9 of "Course Project HS26"
-    train = load_dataset(DATASET, split="train")
-    valid = load_dataset(DATASET, split="validation")
-    test = load_dataset(DATASET, split="test")
-    return train, valid, test  # three Dataset objects
-
+def load_splits(names=("train", "validation", "test")):
+    # the course splits named in `names`, in this order (slide 9 of "Course Project HS26"); only these are loaded
+    return [load_dataset(DATASET, split=name) for name in names]  # one Dataset object per name
 
 def encode(examples, tokenizer):
     # a batch of examples -> 2 pairs per example: [CLS] O1 O2 [SEP] h_i [SEP]
