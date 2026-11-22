@@ -81,4 +81,34 @@ def fit(model, optimizer, scheduler, train_loader, train_eval_loader, valid_load
         wandb.log(row, step=epoch + 1) # step = epoch: an epoch that W&B already got before a stop  is not added a second time
         logger.info(row) # the same row in the log file
         history.append(row) # kept in the state file for a continued run
-    
+        # best epoch: higher validation accuracy; tie: lower validation loss
+        if valid_acc > best_valid_acc or (valid_acc == best_valid_acc and valid_loss < best_valid_loss):
+            best_valid_acc, best_valid_loss, best_epoch = valid_acc, valid_loss, epoch + 1 # this epoch is the best so far
+            torch.save(model.state_dict(), checkpoint_path + ".tmp") # weights of the best epoch, first to another file
+            os.replace(checkpoint_path + ".tmp", checkpoint_path) # a session that ends during the saving keeps the previous best weights
+            epochs_without_improvement = 0 # the counter starts again
+        else:
+            epochs_without_improvement += 1 # one more epoch that is not better
+            if epochs_without_improvement == patience: # early stopping
+                break # leave the loop over the epochs
+        # state of the run after this epoch: settings, weights, optimizer, schedule, best epoch, history, random state
+        state = {"settings": settings, "model": model.state_dict(), "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
+                 "best_valid_acc": best_valid_acc, "best_valid_loss": best_valid_loss, "best_epoch": best_epoch,
+                 "epochs_without_improvement": epochs_without_improvement, "history": history, "rng": torch.get_rng_state()}
+        if torch.cuda.is_available():  # also the random state of the GPU
+            state["cuda_rng"] = torch.cuda.get_rng_state_all() # one state per GPU
+        torch.save(state, state_path + ".tmp") # first to another file: a session that ends during the saving leaves the last complete state
+        os.replace(state_path + ".tmp", state_path) # the new state replaces the old one in one step
+        if epoch + 1 == stop_after: # only for the check: stop here, as if the session had ended
+            return None # the state file stays, so the run can continue
+
+    wandb.run.summary["best_val_acc"] = best_valid_acc # the number the runs are ordered by; written before the done file, 
+    wandb.run.summary["best_val_loss"] = best_valid_loss # so a run that src/sweep.py skips as finished always has its summary
+    wandb.run.summary["best_epoch"] = best_epoch
+    result = {"settings": settings, "best_val_acc": best_valid_acc, "best_val_loss": best_valid_loss, "best_epoch": best_epoch}# settings and results of the run
+    with open(done_path + ".tmp", "w") as f:
+        json.dump(result, f)# marker finished, first to another file
+    os.replace(done_path + ".tmp", done_path) # sweep.py skips a run only when this file exists
+    if os.path.exists(state_path): #the run has ended, so its state is not needed any more
+        os.remove(state_path) # checkpoints/<name>.pth with the best weights stays
+    return best_valid_acc, best_valid_loss, best_epoch # the epoch whose weights were saved
