@@ -12,5 +12,8 @@ wandb/
 # saved model weights (too large, reproducible by training)
 checkpoints/
 
+# log files of the runs (the same rows are in W&B)
+logs/
+
 # personal VS Code settings
 .vscode/
