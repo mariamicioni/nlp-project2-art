@@ -19,3 +19,11 @@ Each decision with the reason and the source. Course slides are cited by title a
 | Dynamic padding per batch (`DataCollatorForMultipleChoice`); `attention_mask` is 0 at `[PAD]` | Mean pair length is 34 tokens; padding everything to 128 would make about 3/4 of the positions padding. | `01_data.ipynb`, "Pair lengths" and "Padding"; "Project Discussions", slide 13; Hugging Face guide "Multiple choice"; feedback on Project 1 |
 | Vocabulary and embeddings (token, segment, position) are BERT's own | They are part of the model: pretrained in model 2, random in model 1, same size. | "Pretraining and BERT", slides 18 and 21 |
 | Encoding once before training (`Dataset.map`, batched); text columns removed | Tokenizing is done once, not in every epoch. | Course exercise "Experiment Tracking", cell 5; Hugging Face Datasets, "Process" |
+
+## Seeds and final evaluation
+
+| Decision | Why | Source |
+|---|---|---|
+| Learning rate search with seed 42 only; then the chosen learning rate of models 1 and 2 again with seeds 43–46 (16 BERT runs in total) | The variance between seeds shows how stable a result is; 5 seeds for every learning rate would be 40 runs. Both models get the same number of runs. | "Project Discussions", slides 67 and 95 |
+| Main table: validation and test accuracy as mean ± sample standard deviation over seeds 43–46; seed 42 shown separately | Seed 42 took part in choosing the learning rate, so its validation accuracy is optimistically biased. | "Project Discussions", slide 95; Cawley & Talbot (2010), JMLR 11 |
+| All 10 BERT checkpoints and the one fixed LLM variant are evaluated on test in one final run; confusion matrix and error analysis on seed 43 only (fixed in advance) | Nothing is chosen on test: learning rate, best epoch, prompt and metrics are fixed before. Validation and test are shown side by side. | "Course Project HS26", slide 10; "Project Discussions", slide 67 |
