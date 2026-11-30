@@ -29,11 +29,12 @@ def run_name(pretrained, lr, batch_size, epochs, seed, limit=None):
 
 WARMUP = 0.2 # default share of warmup steps; src/sweep.py uses the same value
 EVAL_BATCH_SIZE = 128 #     default batch size of the evaluations; src/sweep.py uses the same value
+CLASSIFIER_LR_FACTOR = 10 # model 2: the new random classifier gets 10 times the learning rate of the pretrained layers (Long et al., 2015)
 
 
 def run_settings(name, patience, warmup, seed, limit, eval_batch_size):
     # the settings a stopped or finished run is compared with (state file, done file, src/sweep.py)
-    return f"{name} {patience} {warmup} {seed} {limit} {eval_batch_size}"
+    return f"{name} {patience} {warmup} {seed} {limit} {eval_batch_size} {CLASSIFIER_LR_FACTOR}" # the factor too: a run with another factor is never taken as finished
 
 
 def wandb_id(name): 
@@ -83,12 +84,15 @@ def main():
 
     torch.manual_seed(args.seed) # same random weights, shuffling and dropout in every repetition
     model = build_model(args.pretrained).to(device) # model 1 or 2
-    optimizer = AdamW(model.parameters(), lr=args.lr) # all parameters in one group
+    # model 2: a larger learning rate for the new random classifier than for the pretrained layers ("Pretraining and BERT", slide 22)
+    head_lr =args.lr * CLASSIFIER_LR_FACTOR if args.pretrained else args.lr # model 1: all weights are random, so one learning rate
+    groups = [{"params": model.bert.parameters(), "lr": args.lr}, {"params": model.classifier.parameters(), "lr": head_lr}] # BERT layers, classifier
+    optimizer = AdamW(groups) # two parameter groups, weight decay 0.01 in both
     total_steps = len(train_loader) * args.epochs  # batches per epoch x epochs
     scheduler = get_linear_schedule_with_warmup(optimizer, num_warmup_steps=int(args.warmup * total_steps), num_training_steps=total_steps)  # 0 -> lr -> 0
 
-    # all options of the run, plus the model, its number of parameters and the device
-    config = vars(args) | {"model": model_name, "checkpoint": CHECKPOINT, "parameters": count_parameters(model), "device": str(device)}
+    # all options of the run, plus the model, its number of parameters, the device and the learning rate of the classifier
+    config = vars(args) | {"model": model_name, "checkpoint": CHECKPOINT, "parameters": count_parameters(model), "device": str(device), "classifier_lr": head_lr}
     resume_id = wandb_id(name) # id of the W&B run of a stopped run, or None
     # a stopped run continues on its W&B run (resume="allow": the same run if the id exists, otherwise a new run with this id)
     wandb.init(project="nlp-project2-art", name=name, config=config, id=resume_id, resume="allow" if resume_id else None)
