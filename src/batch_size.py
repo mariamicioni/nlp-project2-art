@@ -1,6 +1,6 @@
-# Largest training batch size that fits in the GPU memory ("Project Discussions", slides 41 and 51). Run it once on the GPUHub:
+# Largest training batch size that fits in the GPU memory ("Project Discussions", slides 14, 41 and 51). Run it once on the GPUHub:
 #   python -m src.batch_size
-# Every test batch has the length of the longest training pair, so every real batch of the same size fits as well (slide 51).
+# Every test batch has the length of the longest training pair (slide 14). The first epoch of the first real run confirms the size (slide 51).
 import sys # stops the script on a computer without a GPU
 
 import torch # GPU memory, batches of token ids
@@ -13,15 +13,17 @@ LONGEST_PAIR = 65 # tokens: the longest pair of the training split (01_data.ipyn
 
 def fits(batch_size):
     # True if two training steps with this batch size fit in the GPU memory
-    model = build_model(False).to("cuda").train() # model 1; model 2 has exactly the same size.
-    optimizer = AdamW(model.parameters()) # its state is only created at the first step
-    shape = (batch_size, 2, LONGEST_PAIR) # examples x hypotheses x tokens
-    mask = torch.ones(shape, dtype=torch.long, device="cuda") # 1 = real token
-    mask[:, :, -1] = 0 # one padding position per pair, as in real batches: without padding the library uses other attention code
-    batch = {"input_ids": torch.ones(shape, dtype=torch.long, device="cuda"), # the values do not change the memory, only the shape
-             "token_type_ids": torch.zeros(shape, dtype=torch.long, device="cuda"), "attention_mask": mask,
-             "labels": torch.zeros(batch_size, dtype=torch.long, device="cuda")}
-    try:
+    try: # out of memory anywhere in this try means "does not fit", also while the model or the batch is created
+        model = build_model(False).to("cuda").train() # model 1; model 2 has exactly the same size.
+        # the same 2 groups as in src/train.py (BERT layers, classifier): the foreach step makes its temporary copies per group
+        optimizer = AdamW([{"params": model.bert.parameters()}, {"params": model.classifier.parameters()}]) # state only created at the first step
+        shape = (batch_size, 2, LONGEST_PAIR) # examples x hypotheses x tokens
+        mask = torch.ones(shape, dtype=torch.long, device="cuda") # 1 = real token
+        mask[:, :, -1] = 0 # one padding position per pair, as in real batches: without padding the library uses other attention code
+        # (transformers, masking_utils.py, _ignore_bidirectional_mask_sdpa: if the mask has only 1s, no mask is built)
+        batch = {"input_ids": torch.ones(shape, dtype=torch.long, device="cuda"), # the values do not change the memory, only the shape
+                 "token_type_ids": torch.zeros(shape, dtype=torch.long, device="cuda"), "attention_mask": mask,
+                 "labels": torch.zeros(batch_size, dtype=torch.long, device="cuda")}
         for step in range(2): # in the second step the AdamW state and the old gradients are in memory as well
             loss = model(**batch).loss # the same order as in fit(): forward, zero_grad, backward, step
             optimizer.zero_grad()
@@ -50,12 +52,14 @@ def main():
     while try_size(size): # 32, 64, 128, ... doubles until one does not fit
         largest, size = size, size * 2
     too_large = size # the first size that did not fit
-    while too_large - largest > 32: # then halve the gap, in steps of 32 (the idea of "binary search", slide 52)
+    while too_large - largest > 1: # binary search between the two (slide 14) until they are neighbours: the exact largest size
         middle = (largest + too_large) // 2
         if try_size(middle):
             largest = middle
         else:
             too_large = middle
+    if largest == 0: # not even 1 example fits (also sizes below 32 were tried)
+        sys.exit("Even batch size 1 does not fit.")
     print("largest batch size:", largest) # becomes the fixed batch size of all runs (slide 41: "Keep it fixed")
 
 
