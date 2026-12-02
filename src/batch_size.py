@@ -1,0 +1,63 @@
+# Largest training batch size that fits in the GPU memory ("Project Discussions", slides 41 and 51). Run it once on the GPUHub:
+#   python -m src.batch_size
+# Every test batch has the length of the longest training pair, so every real batch of the same size fits as well (slide 51).
+import sys # stops the script on a computer without a GPU
+
+import torch # GPU memory, batches of token ids
+from torch.optim import AdamW # the same optimizer as in src/train.py
+
+from src.models import build_model # the same architecture as in src/train.py
+
+LONGEST_PAIR = 65 # tokens: the longest pair of the training split (01_data.ipynb, "Pair lengths")
+
+
+def fits(batch_size):
+    # True if two training steps with this batch size fit in the GPU memory
+    model = build_model(False).to("cuda").train() # model 1; model 2 has exactly the same size.
+    optimizer = AdamW(model.parameters()) # its state is only created at the first step
+    shape = (batch_size, 2, LONGEST_PAIR) # examples x hypotheses x tokens
+    mask = torch.ones(shape, dtype=torch.long, device="cuda") # 1 = real token
+    mask[:, :, -1] = 0 # one padding position per pair, as in real batches: without padding the library uses other attention code
+    batch = {"input_ids": torch.ones(shape, dtype=torch.long, device="cuda"), # the values do not change the memory, only the shape
+             "token_type_ids": torch.zeros(shape, dtype=torch.long, device="cuda"), "attention_mask": mask,
+             "labels": torch.zeros(batch_size, dtype=torch.long, device="cuda")}
+    try:
+        for step in range(2): # in the second step the AdamW state and the old gradients are in memory as well
+            loss = model(**batch).loss # the same order as in fit(): forward, zero_grad, backward, step
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+        return True
+    except torch.cuda.OutOfMemoryError: # the GPU memory is full
+        return False # model, optimizer and batch are freed when the function ends
+
+
+def try_size(batch_size):
+    # one try with an empty GPU memory; prints the result and the highest memory use
+    torch.cuda.empty_cache() # gives the memory of the last try back to the GPU
+    torch.cuda.reset_peak_memory_stats() # measure the peak of this try only
+    ok = fits(batch_size)
+    peak = torch.cuda.max_memory_allocated() / 1e9 # GB
+    print(f"batch size {batch_size}: {'fits' if ok else 'out of memory'}, peak {peak:.1f} GB", flush=True)
+    return ok
+
+
+def main():
+    if not torch.cuda.is_available():
+        sys.exit("No GPU here: run it on the GPUHub.")
+    print(torch.cuda.get_device_name(0), f"{torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB") # which GPU, how much memory
+    largest, size = 0, 32 # largest size that fits so far, next size to try
+    while try_size(size): # 32, 64, 128, ... doubles until one does not fit
+        largest, size = size, size * 2
+    too_large = size # the first size that did not fit
+    while too_large - largest > 32: # then halve the gap, in steps of 32 (the idea of "binary search", slide 52)
+        middle = (largest + too_large) // 2
+        if try_size(middle):
+            largest = middle
+        else:
+            too_large = middle
+    print("largest batch size:", largest) # becomes the fixed batch size of all runs (slide 41: "Keep it fixed")
+
+
+if __name__ == "__main__": # only when the file is run as a script
+    main()
