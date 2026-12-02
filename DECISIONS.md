@@ -6,7 +6,7 @@ Each decision with the reason and the source. Course slides are cited by title a
 
 | Decision | Why | Source |
 |---|---|---|
-| Course splits: 16,801 train, 1,000 validation, 1,532 test. Test is used once, at the end. | Train and validation come from the unfiltered original train split; test is the adversarially filtered original dev split. We therefore expect validation accuracy to be higher than test accuracy, but this is not guaranteed. | "Course Project HS26", slides 8–10; Bhagavatula et al. (2020), Table 6 |
+| Course splits: 16,801 train, 1,000 validation, 1,532 test. Test is used only for the final evaluation; nothing is tuned on it. | Train and validation come from the unfiltered original train split; test is the adversarially filtered original dev split. We therefore expect validation accuracy to be higher than test accuracy, but this is not guaranteed. | "Course Project HS26", slides 8–10; Bhagavatula et al. (2020), Table 6 |
 | Tokenizer of `bert-base-uncased` (WordPiece, 30,522 tokens) for models 1 and 2 | Model 2 needs the vocabulary it was pretrained with. Model 1 gets exactly the same input, so only the weights differ. | "NLP Pipeline" (Week 1), slide 14; "Pretraining and BERT" (Week 9), slide 21 |
 | Lowercasing only by the uncased tokenizer; no stemming, no lemmatization | The model was pretrained on lowercased text split into words and subwords; the input should look like its pretraining text. | Model card `bert-base-uncased`: "This model is uncased: it does not make a difference between english and English." |
 | No stopword or punctuation removal | Small words carry the meaning, e.g. "He was never lost." | First training example |

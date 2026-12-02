@@ -29,7 +29,7 @@ def run_name(pretrained, lr, batch_size, epochs, seed, limit=None):
 
 WARMUP = 0.2 # default share of warmup steps; src/sweep.py uses the same value
 EVAL_BATCH_SIZE = 128 #     default batch size of the evaluations; src/sweep.py uses the same value
-CLASSIFIER_LR_FACTOR = 10 # model 2: the new random classifier gets 10 times the learning rate of the pretrained layers (Long et al., 2015)
+CLASSIFIER_LR_FACTOR = 10 # model 2: the new random classifier gets 10 times the learning rate of the pretrained layers (Long et al., 2015; Ahmed et al., 2024)
 
 
 def run_settings(name, patience, warmup, seed, limit, eval_batch_size):
@@ -85,7 +85,7 @@ def main():
     torch.manual_seed(args.seed) # same random weights, shuffling and dropout in every repetition
     model = build_model(args.pretrained).to(device) # model 1 or 2
     # model 2: a larger learning rate for the new random classifier than for the pretrained layers ("Pretraining and BERT", slide 22)
-    head_lr =args.lr * CLASSIFIER_LR_FACTOR if args.pretrained else args.lr # model 1: all weights are random, so one learning rate
+    head_lr = args.lr * CLASSIFIER_LR_FACTOR if args.pretrained else args.lr # model 1: all weights are random, so one learning rate
     groups = [{"params": model.bert.parameters(), "lr": args.lr}, {"params": model.classifier.parameters(), "lr": head_lr}] # BERT layers, classifier
     optimizer = AdamW(groups) # two parameter groups, weight decay 0.01 in both
     total_steps = len(train_loader) * args.epochs  # batches per epoch x epochs
