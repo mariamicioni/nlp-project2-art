@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--lr", type=float, default=3e-5) # highest learning rate of the schedule
     parser.add_argument("--batch_size", type=int, default=32) # examples per training batch
     parser.add_argument("--epochs", type=int, default=4) # planned epochs; the learning rate schedule is made for this number 
-    parser.add_argument("--patience", type=int, default=2) # early stopping: epochs without a better validation accuracy
+    parser.add_argument("--patience", type=int, default=4) # early stopping: epochs without a better validation accuracy; 4 = all epochs of model 2, as in src/sweep.py
     parser.add_argument("--warmup", type=float, default=WARMUP) # share of the training steps with a rising learning rate
     parser.add_argument("--seed", type=int, default=42) # random weights, shuffling, dropout
     parser.add_argument("--limit", type=int, default=None) # only the first examples: a quick test of the whole script
