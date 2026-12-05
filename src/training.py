@@ -51,7 +51,7 @@ def fit(model, optimizer, scheduler, train_loader, train_eval_loader, valid_load
         if done_settings != settings: # another warmup or patience: stop instead of overwriting its weights
             raise ValueError(f"{done_path} belongs to a finished run with other settings: {done_settings}")
         os.remove(done_path) # same settings: a repetition; it is not finished until this new run ends
-    best_valid_acc, best_valid_loss, best_epoch = 0.0, float("inf"), 0  # nothing is best before the first epoch
+    best_valid_acc, best_valid_loss, best_epoch = -1.0, float("inf"), 0  # below any accuracy: epoch 1 is always saved, so every finished run has weights
     epochs_without_improvement = 0 # counter for early stopping 
     history = []  # one row per finished epoch
 
@@ -119,6 +119,9 @@ def fit(model, optimizer, scheduler, train_loader, train_eval_loader, valid_load
     wandb.run.summary["best_val_acc"] = best_valid_acc # the number the runs are ordered by; written before the done file, 
     wandb.run.summary["best_val_loss"] = best_valid_loss # so a run that src/sweep.py skips as finished always has its summary
     wandb.run.summary["best_epoch"] = best_epoch
+    best_row = history[best_epoch - 1] # the metrics of the best epoch (epochs are counted from 1)
+    wandb.run.summary["best_train_acc"] = best_row["train_acc"] # train next to validation for the saved weights ("Grading criteria HS26": "Metrics present (train, val and test set)")
+    wandb.run.summary["best_train_loss"] = best_row["train_loss"]
     result = {"settings": settings, "best_val_acc": best_valid_acc, "best_val_loss": best_valid_loss, "best_epoch": best_epoch}# settings and results of the run
     with open(done_path + ".tmp", "w") as f:
         json.dump(result, f)# marker finished, first to another file

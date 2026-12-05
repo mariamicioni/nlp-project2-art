@@ -40,15 +40,15 @@ def try_size(batch_size):
     torch.cuda.empty_cache() # gives the memory of the last try back to the GPU
     torch.cuda.reset_peak_memory_stats() # measure the peak of this try only
     ok = fits(batch_size)
-    peak = torch.cuda.max_memory_allocated() / 1024**3 # GB, the same unit as gpu_memory_gb in src/training.py
-    print(f"batch size {batch_size}: {'fits' if ok else 'out of memory'}, peak {peak:.1f} GB", flush=True)
+    peak = torch.cuda.max_memory_allocated() / 1024**3 # GiB, the same unit as gpu_memory_gb in src/training.py
+    print(f"batch size {batch_size}: {'fits' if ok else 'out of memory'}, peak {peak:.1f} GiB", flush=True)
     return ok
 
 
 def main():
     if not torch.cuda.is_available():
         sys.exit("No GPU here: run it on the GPUHub.")
-    print(torch.cuda.get_device_name(0), f"{torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GB") # which GPU, how much memory
+    print(torch.cuda.get_device_name(0), f"{torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GiB") # which GPU, how much memory
     largest, size = 0, 32 # largest size that fits so far, next size to try
     while try_size(size): # 32, 64, 128, ... doubles until one does not fit
         largest, size = size, size * 2
@@ -61,7 +61,7 @@ def main():
             too_large = middle
     if largest == 0: # not even 1 example fits (also sizes below 32 were tried)
         sys.exit("Even batch size 1 does not fit.")
-    print("largest batch size:", largest) # becomes the fixed batch size of all runs (slide 41: "Keep it fixed")
+    print("largest batch size:", largest, "| minus 10%:", int(largest * 0.9)) # minus 10% is the fixed batch size of all runs (DECISIONS.md; slide 41: "Keep it fixed")
 
 
 if __name__ == "__main__": # only when the file is run as a script
