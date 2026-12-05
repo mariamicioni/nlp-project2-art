@@ -16,7 +16,8 @@ from src.train import EVAL_BATCH_SIZE, WARMUP, run_name, run_settings # the same
 GRID = {
     # model 1 starts from random weights: values around 1e-4, the learning rate of BERT's pretraining (Devlin et al., 2019, A.2);
     # more epochs, because nothing is pretrained (slide 41: "Difficult task: More epochs necessary to find patterns"); 10 is the largest value in ART, A.3
-    "random": {"lrs": [1e-5, 3e-5, 1e-4, 3e-4], "epochs": 10, "patience": 3},
+    # patience = epochs, as for model 2: every run trains all 10 epochs (9.6 minutes per epoch on the A16), the best epoch is kept
+    "random": {"lrs": [1e-5, 3e-5, 1e-4, 3e-4], "epochs": 10, "patience": 10},
     # model 2 is finetuned: half-decade steps (slide 52: "Don't test these values: [1e-5, 2e-5, 3e-5]", "test 1e-4.5 and not 5e-5")
     # around the finetuning range of the BERT paper (A.3: 5e-5, 3e-5, 2e-5); epochs as in BERT, A.3 (2, 3, 4)
     # patience = epochs: every run trains all 4 epochs, the best epoch is kept (slide 41: "Fix it", "Select the model with best validation performance")

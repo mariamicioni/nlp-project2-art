@@ -1,6 +1,6 @@
 # one training run of model 1 or 2. Run it from the repository folder:
 # python -m src.train --pretrained --lr 3e-5 (model 2: pretrained BERT-base)
-# python -m src.train --lr 1e-4 --epochs 10 --patience 3  (model 1: same config, random weights)
+# python -m src.train --lr 1e-4 --epochs 10 --patience 10  (model 1: same config, random weights)
 # the same command again continues a run that was stopped, in the same W&B run.
 # Output: checkpoints/<name>.pth, logs/<name>.log, one W&B run.
 import argparse # reads the options of the command line
