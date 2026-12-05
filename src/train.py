@@ -7,6 +7,11 @@ import argparse # reads the options of the command line
 import logging # log file of the run
 import os # creates the folders, checks which files exist
 
+# GPU memory in segments that can grow, set before torch is imported: batches of different lengths otherwise leave free pieces
+# that no later batch fits into. The first GPUHub run ran out of memory with 2 GiB "reserved by PyTorch but unallocated", and the
+# error message suggests this setting (PyTorch docs, "CUDA semantics", "Optimizing memory usage with PYTORCH_ALLOC_CONF": expandable_segments)
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True" # the name in the error message of torch 2.11 on the GPUHub
+
 import torch # device, seed
 import wandb # experiment tracking
 from torch.optim import AdamW # Adam with weight decay (default 0.01)
