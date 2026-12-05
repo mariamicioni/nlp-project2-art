@@ -1,4 +1,4 @@
-# Model architecture (slide "Model"): models 1 and 2 are the same BERT-base network, only the starting weights differ
+# Model architecture (section "Model" of "Grading criteria HS26": "Model selection, model architecture, classifier"): models 1 and 2 are the same BERT-base network, only the starting weights differ
 import torch  # loads the saved weights
 from transformers import AutoConfig, AutoModelForMultipleChoice  # config = architecture, model = network with a multiple choice head
 

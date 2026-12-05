@@ -8,6 +8,20 @@ import wandb  # experiment tracking
 
 logger = logging.getLogger("art")  # our own logger; train.py sends its messages to the log file
 
+NO_DECAY = ["bias", "LayerNorm.weight"] # no weight decay for these parameters (course exercise "Experiment Tracking", configure_optimizers)
+
+
+def parameter_groups(model, lr, head_lr):
+    # AdamW groups: BERT layers (lr) and classifier (head_lr), each split into parameters with and without weight decay
+    groups = [] # 4 groups at the end
+    for part, part_lr in [(model.bert, lr), (model.classifier, head_lr)]:  # BERT layers, then classifier
+        named = list(part.named_parameters()) # (name, parameter) pairs, e.g. "encoder.layer.0.output.LayerNorm.weight"
+        decay = [p for n, p in named if not any(nd in n for nd in NO_DECAY)] # weight matrices and embeddings
+        no_decay = [p for n, p in named if any(nd in n for nd in NO_DECAY)] # biases and LayerNorm weights
+        groups.append({"params": decay, "lr": part_lr}) # weight decay 0.01, the AdamW default
+        groups.append({"params": no_decay, "lr": part_lr, "weight_decay": 0.0}) # no weight decay
+    return groups
+
 
 def evaluate(model, loader, device):
     # loss, accuracy and predictions of the model on all batches of a loader

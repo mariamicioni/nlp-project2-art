@@ -1,4 +1,4 @@
-# Data loading and input format (slides "Preprocessing" and "Input/output format")
+# Data loading and input format (section "Preprocessing" of "Grading criteria HS26": "Data loading, preprocessing (...), input format")
 from datasets import load_dataset  # Hugging Face library that downloads datasets from the Hub
 
 
