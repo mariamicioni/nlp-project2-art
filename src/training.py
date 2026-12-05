@@ -122,6 +122,7 @@ def fit(model, optimizer, scheduler, train_loader, train_eval_loader, valid_load
     best_row = history[best_epoch - 1] # the metrics of the best epoch (epochs are counted from 1)
     wandb.run.summary["best_train_acc"] = best_row["train_acc"] # train next to validation for the saved weights ("Grading criteria HS26": "Metrics present (train, val and test set)")
     wandb.run.summary["best_train_loss"] = best_row["train_loss"]
+    wandb.finish() # all data is synced to W&B before the run counts as finished; a session that ends here keeps the state file, and the same command finishes the run
     result = {"settings": settings, "best_val_acc": best_valid_acc, "best_val_loss": best_valid_loss, "best_epoch": best_epoch}# settings and results of the run
     with open(done_path + ".tmp", "w") as f:
         json.dump(result, f)# marker finished, first to another file

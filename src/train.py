@@ -105,8 +105,7 @@ def main():
     if result is None: # stopped by --stop_after: the state file stays, the same command without --stop_after continues
         wandb.finish() # close the W&B run
         return # no summary for a stopped run
-    best_valid_acc, best_valid_loss, best_epoch = result # the epoch whose weights are in checkpoints/<name>.pth (fit() also wrote them to the W&B summary)
-    wandb.finish() # close the W&B run
+    best_valid_acc, best_valid_loss, best_epoch = result # the epoch whose weights are in checkpoints/<name>.pth (fit() also wrote them to the W&B summary and closed the W&B run)
     logger.info(f"best epoch {best_epoch}: val_acc {best_valid_acc:.4f}, val_loss {best_valid_loss:.4f}")  # last line of the log file
 
 
