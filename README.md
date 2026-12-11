@@ -31,7 +31,7 @@ Accuracy. Models 1 and 2: mean ± sample standard deviation over seeds 43–46; 
 - Model 3 is right on 71.9 % of the test examples in the original order of the hypotheses and on 78.7 % after averaging both orders.
 - Confusion matrices, error analysis, the 12 LLM configurations and the order of the hypotheses: [04_results.ipynb](04_results.ipynb).
 
-W&B: [project](https://forge.coreweave.com/wandb/maria-micioni-hochschule-luzern/nlp-project2-art) · [run `results` with all tables](https://forge.coreweave.com/wandb/maria-micioni-hochschule-luzern/nlp-project2-art/runs/5kx0f4tw) · saved view: *link follows*.
+W&B: [saved view of the 28 runs and the results](https://forge.coreweave.com/wandb/maria-micioni-hochschule-luzern/nlp-project2-art?nw=bgc2vft7ii0) · [run `results` with all tables](https://forge.coreweave.com/wandb/maria-micioni-hochschule-luzern/nlp-project2-art/runs/5kx0f4tw) · [project](https://forge.coreweave.com/wandb/maria-micioni-hochschule-luzern/nlp-project2-art).
 
 ## How to run
 
