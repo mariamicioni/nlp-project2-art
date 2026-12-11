@@ -1,0 +1,93 @@
+{
+ "bert-random-lr0.0001-bs151-ep10-seed42": {
+  "settings": "bert-random-lr0.0001-bs151-ep10-seed42 10 0.2 42 None 128 10",
+  "best_val_acc": 0.6610000133514404,
+  "best_val_loss": 0.6931461954116821,
+  "best_epoch": 4
+ },
+ "bert-random-lr0.0001-bs151-ep10-seed43": {
+  "settings": "bert-random-lr0.0001-bs151-ep10-seed43 10 0.2 43 None 128 10",
+  "best_val_acc": 0.6499999761581421,
+  "best_val_loss": 0.6477830362319946,
+  "best_epoch": 4
+ },
+ "bert-random-lr0.0001-bs151-ep10-seed44": {
+  "settings": "bert-random-lr0.0001-bs151-ep10-seed44 10 0.2 44 None 128 10",
+  "best_val_acc": 0.656000018119812,
+  "best_val_loss": 0.6580519561767578,
+  "best_epoch": 3
+ },
+ "bert-random-lr0.0001-bs151-ep10-seed45": {
+  "settings": "bert-random-lr0.0001-bs151-ep10-seed45 10 0.2 45 None 128 10",
+  "best_val_acc": 0.6660000085830688,
+  "best_val_loss": 0.6476458969116211,
+  "best_epoch": 4
+ },
+ "bert-random-lr0.0001-bs151-ep10-seed46": {
+  "settings": "bert-random-lr0.0001-bs151-ep10-seed46 10 0.2 46 None 128 10",
+  "best_val_acc": 0.6600000262260437,
+  "best_val_loss": 0.6200730657577515,
+  "best_epoch": 2
+ },
+ "bert-pretrained-lr3e-05-bs151-ep4-seed42": {
+  "settings": "bert-pretrained-lr3e-05-bs151-ep4-seed42 4 0.2 42 None 128 10",
+  "best_val_acc": 0.8450000286102295,
+  "best_val_loss": 0.46512685012817384,
+  "best_epoch": 3
+ },
+ "bert-pretrained-lr3e-05-bs151-ep4-seed43": {
+  "settings": "bert-pretrained-lr3e-05-bs151-ep4-seed43 4 0.2 43 None 128 10",
+  "best_val_acc": 0.8489999771118164,
+  "best_val_loss": 0.42167581582069397,
+  "best_epoch": 3
+ },
+ "bert-pretrained-lr3e-05-bs151-ep4-seed44": {
+  "settings": "bert-pretrained-lr3e-05-bs151-ep4-seed44 4 0.2 44 None 128 10",
+  "best_val_acc": 0.847000002861023,
+  "best_val_loss": 0.47120627069473264,
+  "best_epoch": 4
+ },
+ "bert-pretrained-lr3e-05-bs151-ep4-seed45": {
+  "settings": "bert-pretrained-lr3e-05-bs151-ep4-seed45 4 0.2 45 None 128 10",
+  "best_val_acc": 0.843999981880188,
+  "best_val_loss": 0.49047192764282227,
+  "best_epoch": 4
+ },
+ "bert-pretrained-lr3e-05-bs151-ep4-seed46": {
+  "settings": "bert-pretrained-lr3e-05-bs151-ep4-seed46 4 0.2 46 None 128 10",
+  "best_val_acc": 0.8399999737739563,
+  "best_val_loss": 0.4961202208995819,
+  "best_epoch": 4
+ },
+ "llm-qwen3-8b-8bit-4shot-swap": {
+  "model": "Qwen/Qwen3-8B",
+  "bits": 8,
+  "quant_type": null,
+  "shots": 4,
+  "swap": true,
+  "shot_indices": [
+   8024,
+   3648,
+   7314,
+   819
+  ],
+  "batch_size": 8,
+  "limit": null,
+  "train_examples": 1000,
+  "train_seconds_per_example": 1.142841716201976,
+  "train_acc": 0.904,
+  "train_loss": 0.34102534365681936,
+  "train_share_1": 0.301,
+  "train_in_format": 1.0,
+  "train_acc_original": 0.787,
+  "train_consistency": 0.6,
+  "val_seconds_per_example": 1.1425402486175298,
+  "val_acc": 0.93,
+  "val_loss": 0.2980266571647618,
+  "val_share_1": 0.319,
+  "val_in_format": 1.0,
+  "val_acc_original": 0.795,
+  "val_consistency": 0.61,
+  "gpu_memory_gb": 9.399327278137207
+ }
+}
