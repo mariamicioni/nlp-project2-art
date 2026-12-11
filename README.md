@@ -76,7 +76,7 @@ Without the `mv`, `src.llm` and `src.predict` would skip the saved runs, and `sr
 
 ## References
 
-Library documentation (PyTorch, Hugging Face, pandas, matplotlib, scikit-learn, W&B, Python; accessed November and December 2026) is cited with its links in the code comments and in the Sources cell of each notebook. Course slides are cited there and in `DECISIONS.md` by title and slide number.
+The Sources cell in each notebook links to the library documentation used there (accessed November and December 2026). `DECISIONS.md` lists sources for individual decisions. Code comments, notebook Sources cells and `DECISIONS.md` cite course slides by title and slide number.
 
 ### Course materials
 
@@ -127,7 +127,7 @@ Exercise notebooks:
 
 ### Software
 
-- Paszke, A., Gross, S., Massa, F., et al. (2019). PyTorch: An Imperative Style, High-Performance Deep Learning Library. *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*. https://pytorch.org/
+- Paszke, A., Gross, S., Massa, F., et al. (2019). PyTorch: An Imperative Style, High-Performance Deep Learning Library. *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*. https://arxiv.org/abs/1912.01703
 - Wolf, T., Debut, L., Sanh, V., et al. (2020). Transformers: State-of-the-Art Natural Language Processing. *Proceedings of EMNLP 2020: System Demonstrations*, 38–45. https://aclanthology.org/2020.emnlp-demos.6/
 - Lhoest, Q., Villanova del Moral, A., Jernite, Y., et al. (2021). Datasets: A Community Library for Natural Language Processing. *Proceedings of EMNLP 2021: System Demonstrations*, 175–184. (Hugging Face Datasets)
 - bitsandbytes [Software]. https://github.com/bitsandbytes-foundation/bitsandbytes
